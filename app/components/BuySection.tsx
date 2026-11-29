@@ -6,10 +6,22 @@ import Link from "next/link";
 import { SIZES, PRICE_CENTS, MAX_QTY, BOX_CONTENTS, formatPrice, type Size } from "@/lib/catalog";
 import SizeChart from "./SizeChart";
 
+// Text labels drawn over a photo (real text stays sharp at any size).
+// x/y = label centre as % of the photo; lines = one string per line.
+type PhotoLabel = { lines: string[]; x: number; y: number };
+
 // src: null = placeholder until the real photo is added to /public
-const IMAGES: { src: string | null; alt: string }[] = [
+const IMAGES: { src: string | null; alt: string; labels?: PhotoLabel[] }[] = [
   { src: "/product-ice-pack.jpg", alt: "Sauna Briefs in black with the ice pack in the pouch" },
-  { src: "/product-kit.jpg", alt: "What's in the kit: Sauna Briefs, 2 removable ice packs and a cooler case" },
+  {
+    src: "/product-kit.jpg",
+    alt: "What's in the kit: Sauna Briefs, 2 removable ice packs and a cooler case",
+    labels: [
+      { lines: ["2 removable", "gel packs"], x: 16.5, y: 34 },
+      { lines: ["Cooler", "case", "included"], x: 87.5, y: 26 },
+      { lines: ["Dedicated", "pouch"], x: 81, y: 60 },
+    ],
+  },
   { src: "/product-lifestyle.jpg", alt: "Man relaxing in a wooden sauna wearing Sauna Briefs" },
   { src: "/product-insert-pack.jpg", alt: "Sliding the ice pack into the Sauna Briefs pouch" },
   { src: "/product-close-up.jpg", alt: "Close-up of Sauna Briefs in black on the body, showing the ice pack pouch and waistband" },
@@ -114,6 +126,17 @@ export default function BuySection() {
             <div className="img-placeholder" role="img" aria-label={`${IMAGES[image].alt} (photo coming soon)`}>
               <span>{IMAGES[image].alt}</span>
               <small>Photo coming soon</small>
+            </div>
+          )}
+          {IMAGES[image].labels && (
+            <div className="photo-labels">
+              {IMAGES[image].labels!.map((l) => (
+                <span key={l.lines.join(" ")} className="photo-label" style={{ left: `${l.x}%`, top: `${l.y}%` }}>
+                  {l.lines.map((line, i) => (
+                    <span key={i}>{line}</span>
+                  ))}
+                </span>
+              ))}
             </div>
           )}
           <button type="button" className="gallery-arrow is-prev" onClick={() => step(-1)} aria-label="Previous photo">

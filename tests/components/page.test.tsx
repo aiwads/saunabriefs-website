@@ -70,6 +70,13 @@ describe("Home header menu", () => {
     await user.click(getByRole("navigation", { name: "Main" }).querySelector('a[href="#faq"]')!);
     expect(getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("lists Science, Shop, then FAQ in the mobile menu", () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ stock: null })));
+    const { getByRole } = render(<Home />);
+    const labels = [...getByRole("navigation", { name: "Main" }).querySelectorAll("a")].map((a) => a.textContent);
+    expect(labels).toEqual(["Science", "Shop", "FAQ"]);
+  });
 });
 
 describe("Home header and hero perks", () => {

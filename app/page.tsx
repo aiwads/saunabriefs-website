@@ -103,8 +103,8 @@ export default function Home() {
         </div>
         <nav id="site-menu" className={menuOpen ? "site-menu is-open" : "site-menu"} aria-label="Main">
           {[
-            ["#shop", "Shop"],
             ["#science", "Science"],
+            ["#shop", "Shop"],
             ["#faq", "FAQ"],
           ].map(([href, label]) => (
             <a key={href} href={href} onClick={() => setMenuOpen(false)}>

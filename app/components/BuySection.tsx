@@ -12,7 +12,7 @@ const IMAGES: { src: string | null; alt: string }[] = [
   { src: "/product-kit.jpg", alt: "What's in the kit: Sauna Briefs, 2 removable ice packs and a cooler case" },
   { src: "/product-lifestyle.jpg", alt: "Man relaxing in a wooden sauna wearing Sauna Briefs" },
   { src: "/product-insert-pack.jpg", alt: "Sliding the ice pack into the Sauna Briefs pouch" },
-  { src: "/product-on-body.jpg", alt: "Man wearing Sauna Briefs in black, front view showing the pouch" },
+  { src: "/product-close-up.jpg", alt: "Close-up of Sauna Briefs in black on the body, showing the ice pack pouch and waistband" },
 ];
 
 type Stock = Record<Size, number> | null; // null = unknown; the server is the real gate

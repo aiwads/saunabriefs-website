@@ -159,7 +159,7 @@ describe("BuySection", () => {
       expect(mainAlt(container)).toBe(first);
       // wrap: previous from the first photo goes to the last
       await userEvent.click(screen.getByRole("button", { name: "Previous photo" }));
-      expect(mainAlt(container)).toMatch(/front view/);
+      expect(mainAlt(container)).toMatch(/Close-up/);
     });
 
     it("keyboard arrow keys move between photos when the gallery is focused", async () => {

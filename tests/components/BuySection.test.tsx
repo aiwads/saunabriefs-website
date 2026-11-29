@@ -144,4 +144,33 @@ describe("BuySection", () => {
     const { container } = render(<BuySection />);
     expect(container.querySelector("#shop")).not.toBeNull();
   });
+
+  describe("gallery arrows", () => {
+    const mainAlt = (c: HTMLElement) => c.querySelector(".product-visual img")?.getAttribute("alt");
+
+    it("next and previous buttons step through photos and wrap around", async () => {
+      mockFetch(null);
+      const { container } = render(<BuySection />);
+      const first = mainAlt(container);
+      await userEvent.click(screen.getByRole("button", { name: "Next photo" }));
+      const second = mainAlt(container);
+      expect(second).not.toBe(first);
+      await userEvent.click(screen.getByRole("button", { name: "Previous photo" }));
+      expect(mainAlt(container)).toBe(first);
+      // wrap: previous from the first photo goes to the last
+      await userEvent.click(screen.getByRole("button", { name: "Previous photo" }));
+      expect(mainAlt(container)).toMatch(/front view/);
+    });
+
+    it("keyboard arrow keys move between photos when the gallery is focused", async () => {
+      mockFetch(null);
+      const { container } = render(<BuySection />);
+      const first = mainAlt(container);
+      screen.getByRole("button", { name: "Next photo" }).focus();
+      await userEvent.keyboard("{ArrowRight}");
+      expect(mainAlt(container)).not.toBe(first);
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(mainAlt(container)).toBe(first);
+    });
+  });
 });

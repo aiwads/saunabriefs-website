@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SIZES, PRICE_CENTS, MAX_QTY, BOX_CONTENTS, formatPrice, type Size } from "@/lib/catalog";
@@ -24,6 +24,13 @@ export default function BuySection() {
   const [error, setError] = useState<string | null>(null);
   const [image, setImage] = useState(0);
   const [chartOpen, setChartOpen] = useState(false);
+  const touchX = useRef<number | null>(null);
+
+  const step = (d: number) => setImage((i) => (i + d + IMAGES.length) % IMAGES.length);
+  const onGalleryKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -82,8 +89,17 @@ export default function BuySection() {
 
   return (
     <section className="product" id="shop">
-      <div className="buy-gallery">
-        <div className="product-visual">
+      <div className="buy-gallery" onKeyDown={onGalleryKey}>
+        <div
+          className="product-visual"
+          onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            touchX.current = null;
+            if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+          }}
+        >
           {IMAGES[image].src ? (
             <Image
               src={IMAGES[image].src}
@@ -99,6 +115,12 @@ export default function BuySection() {
               <small>Photo coming soon</small>
             </div>
           )}
+          <button type="button" className="gallery-arrow is-prev" onClick={() => step(-1)} aria-label="Previous photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button type="button" className="gallery-arrow is-next" onClick={() => step(1)} aria-label="Next photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
         </div>
         <div className="buy-thumbs">
           {IMAGES.map((img, i) => (

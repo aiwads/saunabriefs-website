@@ -11,7 +11,8 @@ import SizeChart from "./SizeChart";
 type PhotoLabel = { lines: string[]; x: number; y: number };
 
 // src: null = placeholder until the real photo is added to /public
-const IMAGES: { src: string | null; alt: string; labels?: PhotoLabel[] }[] = [
+// arrowsLow: move the prev/next arrows to the bottom so they don't cover text in the image
+const IMAGES: { src: string | null; alt: string; labels?: PhotoLabel[]; arrowsLow?: boolean }[] = [
   { src: "/product-ice-pack.jpg", alt: "Sauna Briefs in black with the ice pack in the pouch" },
   {
     src: "/product-kit.jpg",
@@ -25,6 +26,11 @@ const IMAGES: { src: string | null; alt: string; labels?: PhotoLabel[] }[] = [
   { src: "/product-lifestyle.jpg", alt: "Man relaxing in a wooden sauna wearing Sauna Briefs" },
   { src: "/product-insert-pack.jpg", alt: "Sliding the ice pack into the Sauna Briefs pouch" },
   { src: "/product-close-up.jpg", alt: "Close-up of Sauna Briefs in black on the body, showing the ice pack pouch and waistband" },
+  {
+    src: "/product-compare.jpg",
+    arrowsLow: true,
+    alt: "Comparison chart: Sauna Briefs vs other brands vs regular underwear. Sauna Briefs has all six: ice pack pocket built in, stretch fit, gym-bag cooler included, 2 ice packs included, no add-ons to buy, free shipping with no minimum. Other brands have only the ice pack pocket; regular underwear has only stretch fit.",
+  },
 ];
 
 type Stock = Record<Size, number> | null; // null = unknown; the server is the real gate
@@ -139,10 +145,10 @@ export default function BuySection() {
               ))}
             </div>
           )}
-          <button type="button" className="gallery-arrow is-prev" onClick={() => step(-1)} aria-label="Previous photo">
+          <button type="button" className={`gallery-arrow is-prev${IMAGES[image].arrowsLow ? " is-low" : ""}`} onClick={() => step(-1)} aria-label="Previous photo">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
-          <button type="button" className="gallery-arrow is-next" onClick={() => step(1)} aria-label="Next photo">
+          <button type="button" className={`gallery-arrow is-next${IMAGES[image].arrowsLow ? " is-low" : ""}`} onClick={() => step(1)} aria-label="Next photo">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>

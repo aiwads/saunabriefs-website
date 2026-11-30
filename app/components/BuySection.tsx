@@ -26,7 +26,7 @@ const IMAGES: { src: string | null; alt: string; labels?: PhotoLabel[] }[] = [
   { src: "/product-insert-pack.jpg", alt: "Sliding the ice pack into the Sauna Briefs pouch" },
   { src: "/product-close-up.jpg", alt: "Close-up of Sauna Briefs in black on the body, showing the ice pack pouch and waistband" },
   {
-    src: "/product-compare-v4.jpg",
+    src: "/product-compare-v5.jpg",
     alt: "Comparison chart: Sauna Briefs vs other brands vs regular underwear. Sauna Briefs has all six: ice pack pocket built in, stretch fit, gym-bag cooler included, 2 ice packs included, no add-ons to buy, free shipping with no minimum. Other brands have only the ice pack pocket; regular underwear has only stretch fit.",
   },
 ];

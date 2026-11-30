@@ -29,10 +29,10 @@ function setup(opts: { stock?: string; piMeta?: Record<string, string> } = {}) {
   return { stripe: stripe as unknown as Stripe, mocks: stripe, price, pi };
 }
 
-function sessionEvent(type: string, payment_status = "paid") {
+function sessionEvent(type: string, payment_status = "paid", metadata: Record<string, string> = {}) {
   return {
     type,
-    data: { object: { id: "cs_1", payment_status, payment_intent: "pi_1" } },
+    data: { object: { id: "cs_1", payment_status, payment_intent: "pi_1", metadata } },
   } as unknown as Stripe.Event;
 }
 
@@ -75,6 +75,16 @@ describe("handleStripeEvent", () => {
     await expect(handleStripeEvent(sessionEvent("checkout.session.completed"), stripe)).resolves.toBe(
       "already-processed",
     );
+    expect(price.metadata.stock).toBe("8");
+  });
+
+  it("decrements the size's stock Price named in metadata, not the inline line-item price", async () => {
+    const { stripe, mocks, price } = setup();
+    mocks.checkout.sessions.listLineItems.mockResolvedValueOnce({ data: [{ price: { id: "price_inline" }, quantity: 2 }] });
+    await expect(
+      handleStripeEvent(sessionEvent("checkout.session.completed", "paid", { size: "M", price_id: "price_m" }), stripe),
+    ).resolves.toBe("decremented");
+    expect(mocks.prices.update).toHaveBeenCalledWith("price_m", { metadata: { stock: "8" } });
     expect(price.metadata.stock).toBe("8");
   });
 

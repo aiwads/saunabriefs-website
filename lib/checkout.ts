@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { isSize, MAX_QTY, type Size } from "./catalog";
+import { isSize, MAX_QTY, PRICE_CENTS, BOX_CONTENTS, type Size } from "./catalog";
 import type { PriceInfo } from "./stock";
 
 export type CheckoutRequest = { ok: true; size: Size; quantity: number } | { ok: false; error: string };
@@ -30,7 +30,23 @@ export function buildCheckoutParams(a: {
 }): Stripe.Checkout.SessionCreateParams {
   return {
     mode: "payment",
-    line_items: [{ price: a.priceId, quantity: a.quantity }],
+    // Inline price so the Checkout line item can name the size. The size's real Stripe Price (which holds the
+    // stock count) travels in metadata.price_id, and the webhook decrements that one.
+    line_items: [
+      {
+        quantity: a.quantity,
+        price_data: {
+          currency: "usd",
+          unit_amount: PRICE_CENTS,
+          tax_behavior: "exclusive",
+          product_data: {
+            name: `Sauna Briefs Kit (Size ${a.size})`,
+            description: `${BOX_CONTENTS.join(", ")}. Black.`,
+            tax_code: "txcd_30011000",
+          },
+        },
+      },
+    ],
     shipping_address_collection: { allowed_countries: ["US"] },
     shipping_options: [
       {
@@ -47,7 +63,7 @@ export function buildCheckoutParams(a: {
     expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
     success_url: `${a.origin}/thank-you?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${a.origin}/#shop`,
-    metadata: { size: a.size },
+    metadata: { size: a.size, price_id: a.priceId },
     payment_intent_data: { metadata: { size: a.size, quantity: String(a.quantity) } },
   };
 }

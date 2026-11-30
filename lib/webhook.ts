@@ -17,9 +17,13 @@ export async function handleStripeEvent(event: Stripe.Event, stripe: Stripe): Pr
   const pi = await stripe.paymentIntents.retrieve(piId);
   if (pi.metadata?.stock_decremented === "true") return "already-processed";
 
+  // Line items use an inline price (so Checkout can show the size); the stock lives on the size's own Price,
+  // named in metadata.price_id. Sessions created before that change fall back to the line item's price.
+  const stockPriceId = session.metadata?.price_id;
   const items = await stripe.checkout.sessions.listLineItems(session.id);
   for (const item of items.data) {
-    if (item.price?.id && item.quantity) await decrementStock(stripe, item.price.id, item.quantity);
+    const priceId = stockPriceId || item.price?.id;
+    if (priceId && item.quantity) await decrementStock(stripe, priceId, item.quantity);
   }
   await stripe.paymentIntents.update(piId, { metadata: { stock_decremented: "true" } });
   return "decremented";

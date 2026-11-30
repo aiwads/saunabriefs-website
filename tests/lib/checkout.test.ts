@@ -29,7 +29,16 @@ describe("buildCheckoutParams", () => {
 
   it("is a one-off payment for the chosen price and quantity", () => {
     expect(params.mode).toBe("payment");
-    expect(params.line_items).toEqual([{ price: "price_m", quantity: 2 }]);
+    expect(params.line_items).toHaveLength(1);
+    expect(params.line_items![0].quantity).toBe(2);
+    expect(params.line_items![0].price_data?.unit_amount).toBe(4900);
+    expect(params.line_items![0].price_data?.tax_behavior).toBe("exclusive");
+  });
+  it("names the size on the Checkout line item, without 'Slim'", () => {
+    const product = params.line_items![0].price_data!.product_data!;
+    expect(product.name).toBe("Sauna Briefs Kit (Size M)");
+    expect(product.description).toBe("1 × Sauna Briefs, 2 × Ice packs, 1 × Ice pack cooler. Black.");
+    expect(product.tax_code).toBe("txcd_30011000");
   });
   it("ships to the US only, free", () => {
     expect(params.shipping_address_collection?.allowed_countries).toEqual(["US"]);
@@ -51,7 +60,7 @@ describe("buildCheckoutParams", () => {
     expect(params.cancel_url).toBe("https://saunabriefs.com/#shop");
   });
   it("tags the order with size and quantity", () => {
-    expect(params.metadata).toEqual({ size: "M" });
+    expect(params.metadata).toEqual({ size: "M", price_id: "price_m" });
     expect(params.payment_intent_data?.metadata).toEqual({ size: "M", quantity: "2" });
   });
 });

@@ -146,7 +146,7 @@ describe("BuySection", () => {
   });
 
   describe("gallery arrows", () => {
-    const mainAlt = (c: HTMLElement) => c.querySelector(".product-visual img")?.getAttribute("alt");
+    const mainAlt = (c: HTMLElement) => c.querySelector(".gallery-slide.is-active img")?.getAttribute("alt");
 
     it("next and previous buttons step through photos and wrap around", async () => {
       mockFetch(null);

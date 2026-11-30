@@ -117,32 +117,38 @@ export default function BuySection() {
             if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
           }}
         >
-          {IMAGES[image].src ? (
-            <Image
-              src={IMAGES[image].src}
-              alt={IMAGES[image].alt}
-              fill
-              quality={90}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              style={{ objectFit: "cover" }}
-            />
-          ) : (
-            <div className="img-placeholder" role="img" aria-label={`${IMAGES[image].alt} (photo coming soon)`}>
-              <span>{IMAGES[image].alt}</span>
-              <small>Photo coming soon</small>
-            </div>
-          )}
-          {IMAGES[image].labels && (
-            <div className="photo-labels">
-              {IMAGES[image].labels!.map((l) => (
-                <span key={l.lines.join(" ")} className="photo-label" style={{ left: `${l.x}%`, top: `${l.y}%` }}>
-                  {l.lines.map((line, i) => (
-                    <span key={i}>{line}</span>
+          {/* Every photo is mounted and stacked; only the active one shows. They all load together,
+              so switching is instant and labels never appear over the previous photo. */}
+          {IMAGES.map((img, i) => (
+            <div key={img.alt} className={`gallery-slide${i === image ? " is-active" : ""}`} aria-hidden={i !== image}>
+              {img.src ? (
+                <Image
+                  src={img.src}
+                  alt={i === image ? img.alt : ""}
+                  fill
+                  quality={90}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  style={{ objectFit: "cover" }}
+                />
+              ) : (
+                <div className="img-placeholder" role="img" aria-label={`${img.alt} (photo coming soon)`}>
+                  <span>{img.alt}</span>
+                  <small>Photo coming soon</small>
+                </div>
+              )}
+              {img.labels && (
+                <div className="photo-labels">
+                  {img.labels.map((l) => (
+                    <span key={l.lines.join(" ")} className="photo-label" style={{ left: `${l.x}%`, top: `${l.y}%` }}>
+                      {l.lines.map((line, j) => (
+                        <span key={j}>{line}</span>
+                      ))}
+                    </span>
                   ))}
-                </span>
-              ))}
+                </div>
+              )}
             </div>
-          )}
+          ))}
           <button type="button" className="gallery-arrow is-prev" onClick={() => step(-1)} aria-label="Previous photo">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
